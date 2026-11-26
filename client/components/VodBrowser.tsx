@@ -42,7 +42,17 @@ interface VodBrowserProps<T extends PosterItem> {
   loadCategories: () => Promise<VodCategory[]>;
   loadItems: (categoryId: string) => Promise<T[]>;
   onSelect: (item: T) => void;
+  /** Hides categories and titles for which this returns true. */
+  hide?: (label: string) => boolean;
+  /** Searches the whole catalogue; when set, typing searches everything. */
+  searchAll?: (query: string) => Promise<T[]>;
+  /** Plural noun for messages, e.g. "movies". */
+  noun: string;
 }
+
+const SEARCH_MIN_CHARS = 2;
+const SEARCH_DEBOUNCE_MS = 350;
+const searchedOnce = new Set<string>();
 
 const POSTER_MIN_WIDTH = 108;
 const lastCategory = new Map<string, string>();
@@ -133,6 +143,9 @@ export function VodBrowser<T extends PosterItem>({
   loadCategories,
   loadItems,
   onSelect,
+  hide,
+  searchAll,
+  noun,
 }: VodBrowserProps<T>) {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
@@ -149,12 +162,44 @@ export function VodBrowser<T extends PosterItem>({
   const [reloadKey, setReloadKey] = useState(0);
   const requestId = useRef(0);
 
+  // Whole-catalogue search state.
+  const trimmed = query.trim();
+  const searching = !!searchAll && trimmed.length >= SEARCH_MIN_CHARS;
+  const [results, setResults] = useState<T[] | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const searchId = useRef(0);
+
+  useEffect(() => {
+    if (!searching || !searchAll) {
+      setResults(null);
+      setSearchError(null);
+      return;
+    }
+    const id = ++searchId.current;
+    setResults(null);
+    setSearchError(null);
+    const timer = setTimeout(() => {
+      searchAll(trimmed)
+        .then((r) => {
+          if (id !== searchId.current) return;
+          searchedOnce.add(memoryKey);
+          setResults(r);
+        })
+        .catch(
+          (e) =>
+            id === searchId.current && setSearchError(e?.message ?? String(e)),
+        );
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [searching, searchAll, trimmed, memoryKey, reloadKey]);
+
   useEffect(() => {
     let cancelled = false;
     setError(null);
     loadCategories()
-      .then((cats) => {
+      .then((all) => {
         if (cancelled) return;
+        const cats = hide ? all.filter((c) => !hide(c.name)) : all;
         setCategories(cats);
         setCategoryId((cur) =>
           cur && cats.some((c) => c.id === cur) ? cur : (cats[0]?.id ?? null),
@@ -164,7 +209,7 @@ export function VodBrowser<T extends PosterItem>({
     return () => {
       cancelled = true;
     };
-  }, [loadCategories, reloadKey]);
+  }, [loadCategories, hide, reloadKey]);
 
   useEffect(() => {
     if (!categoryId) return;
@@ -188,10 +233,14 @@ export function VodBrowser<T extends PosterItem>({
   }, [categories, catQuery]);
 
   const visibleItems = useMemo(() => {
-    if (!items) return [];
-    const q = query.trim().toLowerCase();
-    return q ? items.filter((i) => i.name.toLowerCase().includes(q)) : items;
-  }, [items, query]);
+    const source = searching ? results : items;
+    if (!source) return [];
+    const shown = hide ? source.filter((i) => !hide(i.name)) : source;
+    if (searching) return shown;
+    // Without whole-catalogue search, the box filters the current category.
+    const q = trimmed.toLowerCase();
+    return q ? shown.filter((i) => i.name.toLowerCase().includes(q)) : shown;
+  }, [items, results, searching, trimmed, hide]);
 
   const gutter = Spacing.md;
   const usable = width - insets.left - insets.right - gutter * 2;
@@ -201,12 +250,28 @@ export function VodBrowser<T extends PosterItem>({
   const retry = useCallback(() => setReloadKey((k) => k + 1), []);
 
   const renderBody = () => {
-    if (error) {
+    const shownError = searching ? searchError : error;
+    if (searching && !results && !searchError) {
+      return (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.primary} />
+          <ThemedText
+            type="small"
+            style={[styles.centerText, { color: theme.textSecondary }]}
+          >
+            {searchedOnce.has(memoryKey)
+              ? `Searching all ${noun}…`
+              : `Downloading the full ${noun} list for search. This happens once per session and can take a minute.`}
+          </ThemedText>
+        </View>
+      );
+    }
+    if (shownError) {
       return (
         <View style={styles.center}>
           <Ionicons name="alert-circle" size={36} color={theme.error} />
           <ThemedText type="body" style={styles.centerText}>
-            {error}
+            {shownError}
           </ThemedText>
           <Pressable
             onPress={retry}
@@ -220,7 +285,7 @@ export function VodBrowser<T extends PosterItem>({
         </View>
       );
     }
-    if (!categories || !items) {
+    if (!searching && (!categories || !items)) {
       return (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={theme.primary} />
@@ -231,7 +296,11 @@ export function VodBrowser<T extends PosterItem>({
       return (
         <View style={styles.center}>
           <ThemedText type="body" style={{ color: theme.textSecondary }}>
-            {query ? "No matches in this category" : "This category is empty"}
+            {searching
+              ? `No ${noun} match "${trimmed}"`
+              : trimmed
+                ? "No matches in this category"
+                : "This category is empty"}
           </ThemedText>
         </View>
       );
@@ -277,7 +346,7 @@ export function VodBrowser<T extends PosterItem>({
           <ThemedText type="h3" style={styles.title}>
             {title}
           </ThemedText>
-          {items ? (
+          {(searching ? results : items) ? (
             <ThemedText type="small" style={{ color: theme.textSecondary }}>
               {visibleItems.length}
             </ThemedText>
@@ -286,10 +355,12 @@ export function VodBrowser<T extends PosterItem>({
         <SearchBar
           value={query}
           onChangeText={setQuery}
-          placeholder={`Search this category`}
+          placeholder={
+            searchAll ? `Search all ${noun}` : "Search this category"
+          }
           onClear={() => setQuery("")}
         />
-        {categories && categories.length > 12 ? (
+        {!searching && categories && categories.length > 12 ? (
           <View style={styles.catSearch}>
             <SearchBar
               value={catQuery}
@@ -301,7 +372,7 @@ export function VodBrowser<T extends PosterItem>({
         ) : null}
       </View>
 
-      {visibleCategories.length > 0 ? (
+      {!searching && visibleCategories.length > 0 ? (
         <FlatList
           horizontal
           data={visibleCategories}
