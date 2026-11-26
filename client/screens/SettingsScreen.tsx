@@ -320,6 +320,11 @@ export default function SettingsScreen({
     updateSettings({ backgroundPlay: value });
   };
 
+  const handleToggleHideArabic = (value: boolean) => {
+    if (!isTV) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    updateSettings({ hideArabic: value });
+  };
+
   const handleToggleCategories = (value: boolean) => {
     if (!isTV) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     updateSettings({ showCategoryFilter: value });
@@ -777,6 +782,23 @@ export default function SettingsScreen({
                 showChevron
               />
             </View>
+            <ThemedText
+              type="small"
+              style={[styles.sectionTitle, { color: theme.textSecondary }]}
+            >
+              CONTENT
+            </ThemedText>
+            <View style={styles.section}>
+              <SettingsRow
+                icon="eye-off"
+                title="Hide Arabic content"
+                subtitle="Hide Arabic channels, categories, movies and series"
+                isToggle
+                toggleValue={settings.hideArabic}
+                onToggle={handleToggleHideArabic}
+              />
+            </View>
+
 
             <ThemedText
               type="small"

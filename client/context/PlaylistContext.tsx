@@ -18,6 +18,7 @@ import {
   fetchAndParsePlaylist,
 } from "@/lib/m3u-parser";
 import { syncFavourites } from "@/lib/tv-channel";
+import { filterPlaylist, isArabicLabel } from "@/lib/content-filter";
 
 interface PlaylistContextType {
   playlist: Playlist | null;
@@ -60,7 +61,9 @@ const PlaylistContext = createContext<PlaylistContextType | undefined>(
 );
 
 export function PlaylistProvider({ children }: { children: ReactNode }) {
-  const [playlist, setPlaylist] = useState<Playlist | null>(null);
+  // The stored playlist is always complete; `playlist` is the view the UI
+  // sees, with content filters (e.g. Hide Arabic) applied.
+  const [rawPlaylist, setPlaylist] = useState<Playlist | null>(null);
   const [playlists, setPlaylists] = useState<storage.PlaylistInfo[]>([]);
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -74,6 +77,14 @@ export function PlaylistProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const autoRefreshTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastRefreshTimeRef = useRef<number>(Date.now());
+
+  const playlist = useMemo(
+    () =>
+      rawPlaylist && settings.hideArabic
+        ? filterPlaylist(rawPlaylist, isArabicLabel)
+        : rawPlaylist,
+    [rawPlaylist, settings.hideArabic],
+  );
 
   const channelIndexMap = useMemo(() => {
     if (!playlist) return new Map<string, Channel>();
@@ -335,8 +346,8 @@ export function PlaylistProvider({ children }: { children: ReactNode }) {
       } else {
         await storage.updatePlaylistInfo(playlistId, name, url);
 
-        if (activePlaylistId === playlistId && playlist) {
-          setPlaylist({ ...playlist, name, url: url || playlist.url });
+        if (activePlaylistId === playlistId && rawPlaylist) {
+          setPlaylist({ ...rawPlaylist, name, url: url || rawPlaylist.url });
         }
       }
 

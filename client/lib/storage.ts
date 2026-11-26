@@ -115,6 +115,8 @@ export interface AppSettings {
   epgRefreshHours: number;
   /** UI mode: "auto" selects TV layout on TV devices, "tv" forces TV 3-column UI, "standard" uses mobile/tablet UI. */
   tvInterfaceMode: "auto" | "tv" | "standard";
+  /** Hide channels, categories, movies and series that are Arabic-language. */
+  hideArabic: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -135,6 +137,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   epgUrlOverrides: {},
   epgRefreshHours: 12,
   tvInterfaceMode: "auto",
+  hideArabic: false,
 };
 
 interface PlaylistMeta {
