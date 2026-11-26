@@ -117,6 +117,8 @@ export interface AppSettings {
   epgUrlOverrides: Record<string, string>;
   /** EPG refresh cadence in hours. */
   epgRefreshHours: number;
+  /** Hide channels, categories, movies and series that are Arabic-language. */
+  hideArabic: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -139,6 +141,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   epgUserSet: false,
   epgUrlOverrides: {},
   epgRefreshHours: 12,
+  hideArabic: false,
 };
 
 interface PlaylistMeta {
