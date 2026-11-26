@@ -1706,7 +1706,7 @@ export default function SettingsScreen({
               type="body"
               style={[styles.confirmText, { color: theme.textSecondary }]}
             >
-              This will remove the playlist. Favorites will be preserved.
+              This will remove the playlist. Favourites will be preserved.
             </ThemedText>
             <View style={styles.confirmButtons}>
               <Button
@@ -1758,7 +1758,7 @@ export default function SettingsScreen({
               type="body"
               style={[styles.confirmText, { color: theme.textSecondary }]}
             >
-              This will remove all app data including playlists, favorites, and
+              This will remove all app data including playlists, favourites, and
               settings.
             </ThemedText>
             <View style={styles.confirmButtons}>

@@ -139,7 +139,7 @@ function ChannelCardHorizontalInner({
           hitSlop={8}
           focusable={!isTV}
           accessibilityLabel={
-            isFavorite ? "Remove from favorites" : "Add to favorites"
+            isFavorite ? "Remove from favourites" : "Add to favourites"
           }
           accessibilityRole="button"
           testID={`favorite-btn-${channel.id}`}

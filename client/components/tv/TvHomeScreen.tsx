@@ -76,7 +76,7 @@ export function TvHomeScreen({ onNavigateTab }: TvHomeScreenProps) {
         />
         <QuickTile
           icon="star"
-          title="Favorites"
+          title="Favourites"
           subtitle={`${favorites.length} channels`}
           onPress={() => onNavigateTab("Favorites")}
         />
@@ -119,7 +119,7 @@ export function TvHomeScreen({ onNavigateTab }: TvHomeScreenProps) {
       {/* Favorite Channels */}
       <View style={styles.sectionContainer}>
         <ThemedText type="h4" style={styles.sectionTitle}>
-          Favorite Channels
+          Favourite Channels
         </ThemedText>
         {favoriteChannelList.length === 0 ? (
           <ThemedText type="body" style={styles.emptyText}>

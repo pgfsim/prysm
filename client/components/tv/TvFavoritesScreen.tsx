@@ -41,7 +41,7 @@ export function TvFavoritesScreen() {
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <ThemedText type="h3" style={styles.title}>
-          Favorites
+          Favourites
         </ThemedText>
         <ThemedText type="small" style={styles.subtitle}>
           {favoriteChannels.length} channel

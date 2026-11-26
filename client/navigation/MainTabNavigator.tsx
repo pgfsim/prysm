@@ -66,7 +66,7 @@ const TAB_SERIES: TabDef = {
 };
 const TAB_FAVORITES: TabDef = {
   name: "Favorites",
-  label: "Favorites",
+  label: "Favourites",
   icon: "star-outline",
   iconActive: "star",
 };

@@ -32,7 +32,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "Live TV", label: "Live TV", icon: "play", iconActive: "play" },
   {
     id: "Favorites",
-    label: "Favorites",
+    label: "Favourites",
     icon: "star-outline",
     iconActive: "star",
   },

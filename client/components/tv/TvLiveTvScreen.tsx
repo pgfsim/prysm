@@ -240,18 +240,18 @@ export function TvLiveTvScreen({
             </ThemedText>
             <TVFocusablePressable
               onPress={() => setShowOnlyFavCategories((prev) => !prev)}
-              accessibilityLabel="Toggle favorite categories only"
+              accessibilityLabel="Toggle favourite categories only"
               baseStyle={styles.quickFiltersButton}
               focusedStyle={styles.quickFiltersButtonFocused}
             >
               <ThemedText type="caption" style={styles.quickFiltersAction}>
-                {showOnlyFavCategories ? "Show All" : "Favorites"}
+                {showOnlyFavCategories ? "Show All" : "Favourites"}
               </ThemedText>
             </TVFocusablePressable>
           </View>
           <ThemedText type="caption" style={styles.quickFiltersSubtext}>
             {showOnlyFavCategories
-              ? "Showing favorite categories"
+              ? "Showing favourite categories"
               : "Showing all categories"}
           </ThemedText>
         </View>

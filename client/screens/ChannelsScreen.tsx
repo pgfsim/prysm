@@ -136,7 +136,7 @@ function FocusableCategoryItem({
             // Not focusable on TV — favourite via long-press on the row instead
             focusable={!isTV}
             accessibilityLabel={
-              isFav ? `Remove ${cat} from favorites` : `Add ${cat} to favorites`
+              isFav ? `Remove ${cat} from favourites` : `Add ${cat} to favourites`
             }
             accessibilityRole="button"
           >
