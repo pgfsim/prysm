@@ -225,6 +225,49 @@ export function episodeUrl(a: XtreamAccount, e: Episode): string {
   return e.directUrl || `${a.base}/series/${cred(a)}/${e.id}.${e.extension}`;
 }
 
+// ── Whole-catalogue search ──────────────────────────────────────────────────
+
+/** URL of the full (all-category) list, indexed natively for search. */
+export function fullCatalogUrl(
+  a: XtreamAccount,
+  kind: "movie" | "series",
+): string {
+  return (
+    `${a.base}/player_api.php?username=${encodeURIComponent(a.username)}` +
+    `&password=${encodeURIComponent(a.password)}` +
+    `&action=${kind === "movie" ? "get_vod_streams" : "get_series"}`
+  );
+}
+
+export interface CatalogHitLike {
+  id: string;
+  name: string;
+  image: string;
+  extension: string;
+  rating: string;
+}
+
+export function hitToMovie(h: CatalogHitLike): Movie {
+  return {
+    id: h.id,
+    name: h.name,
+    poster: httpUrl(h.image),
+    rating: rating(h.rating),
+    year: yearOf(h.name),
+    extension: h.extension || "mp4",
+  };
+}
+
+export function hitToSeries(h: CatalogHitLike): SeriesItem {
+  return {
+    id: h.id,
+    name: h.name,
+    cover: httpUrl(h.image),
+    rating: rating(h.rating),
+    year: yearOf(h.name),
+  };
+}
+
 // ── API client ──────────────────────────────────────────────────────────────
 
 type TextFetcher = (
