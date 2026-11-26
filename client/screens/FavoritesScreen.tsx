@@ -222,7 +222,7 @@ export default function FavoritesScreen() {
 
   const ListHeader = useMemo(() => {
     const title =
-      viewMode === "channels" ? "Favorite Channels" : "Favorite Categories";
+      viewMode === "channels" ? "Favourite Channels" : "Favourite Categories";
     return (
       <View style={styles.listHeader}>
         <ThemedText type="h4" style={styles.sectionTitle}>
@@ -242,7 +242,7 @@ export default function FavoritesScreen() {
           <EmptyState
             image={emptyFavoritesImage}
             title="No Playlist"
-            description="Add a playlist first to start saving favorites"
+            description="Add a playlist first to start saving favourites"
           />
         </View>
       );
@@ -253,7 +253,7 @@ export default function FavoritesScreen() {
           <EmptyState
             image={emptyFavoritesImage}
             title="No Results"
-            description={`No favorites found for "${searchQuery}"`}
+            description={`No favourites found for "${searchQuery}"`}
             actionLabel="Clear Search"
             onAction={() => handleSearchChange("")}
           />
@@ -266,13 +266,13 @@ export default function FavoritesScreen() {
           image={emptyFavoritesImage}
           title={
             viewMode === "channels"
-              ? "No Favorite Channels"
-              : "No Favorite Categories"
+              ? "No Favourite Channels"
+              : "No Favourite Categories"
           }
           description={
             viewMode === "channels"
-              ? "Tap the star icon on any channel to add it to your favorites"
-              : "Tap the star on a category chip to add categories to your favorites"
+              ? "Tap the star icon on any channel to add it to your favourites"
+              : "Tap the star on a category chip to add categories to your favourites"
           }
         />
       </View>
@@ -316,7 +316,7 @@ export default function FavoritesScreen() {
             <SearchBar
               value={searchQuery}
               onChangeText={handleSearchChange}
-              placeholder="Search favorites..."
+              placeholder="Search favourites..."
             />
           </View>
         </View>
