@@ -3,6 +3,7 @@ import { fetchPlaylistNative } from "../../modules/tv-player/src/index";
 import {
   parseXtreamGetUrl,
   pickXtreamOutput,
+  parseXtreamAccountInfo,
   xtreamLiveToChannels,
 } from "@/lib/xtream";
 
@@ -832,6 +833,7 @@ async function fetchXtreamPlaylist(
       `${xt.base}/xmltv.php?username=${encodeURIComponent(xt.username)}` +
         `&password=${encodeURIComponent(xt.password)}`,
     ],
+    account: parseXtreamAccountInfo(account?.user_info),
   };
 }
 
