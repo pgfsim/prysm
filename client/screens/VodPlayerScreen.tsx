@@ -63,7 +63,7 @@ export default function VodPlayerScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar hidden translucent backgroundColor="transparent" />
+      <StatusBar hidden />
       <AdvancedVideoPlayer
         key={item.url}
         source={item.url}
