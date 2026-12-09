@@ -206,7 +206,7 @@ function formatAccountInfo(account?: XtreamAccountInfo): string {
     else text = `Expires ${date}`;
   }
   if (account.maxConnections !== undefined) {
-    text += ` · ${account.maxConnections} connection${account.maxConnections === 1 ? "" : "s"}`;
+    text += ` Â· ${account.maxConnections} stream${account.maxConnections === 1 ? "" : "s"}`;
   }
   return `
 ${text}`;
