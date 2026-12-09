@@ -8,10 +8,15 @@ import React, {
   useMemo,
   ReactNode,
 } from "react";
-import { AppState, AppStateStatus } from "react-native";
+import { AppState, AppStateStatus, Platform } from "react-native";
+import * as Device from "expo-device";
 import { Channel, Playlist } from "@/types/playlist";
 import * as storage from "@/lib/storage";
-import { parsePlaylist, fetchAndParsePlaylist } from "@/lib/m3u-parser";
+import {
+  parsePlaylist,
+  fetchAndParsePlaylist,
+  withVodAsChannels,
+} from "@/lib/m3u-parser";
 import { syncFavourites } from "@/lib/tv-channel";
 import { filterPlaylist, isArabicLabel } from "@/lib/content-filter";
 
@@ -55,6 +60,9 @@ const PlaylistContext = createContext<PlaylistContextType | undefined>(
   undefined,
 );
 
+const IS_TV_DEVICE =
+  Platform.isTV || Device.deviceType === Device.DeviceType.TV;
+
 export function PlaylistProvider({ children }: { children: ReactNode }) {
   // The stored playlist is always complete; `playlist` is the view the UI
   // sees, with content filters (e.g. Hide Arabic) applied.
@@ -75,9 +83,14 @@ export function PlaylistProvider({ children }: { children: ReactNode }) {
 
   const playlist = useMemo(
     () =>
-      rawPlaylist && settings.hideArabic
-        ? filterPlaylist(rawPlaylist, isArabicLabel)
-        : rawPlaylist,
+      {
+        let p = rawPlaylist;
+        if (p && settings.hideArabic) p = filterPlaylist(p, isArabicLabel);
+        // The TV interface has no Movies/Series screens yet, so on TV any
+        // M3U movies and episodes stay in the channel list.
+        if (p && IS_TV_DEVICE) p = withVodAsChannels(p);
+        return p;
+      },
     [rawPlaylist, settings.hideArabic],
   );
 
