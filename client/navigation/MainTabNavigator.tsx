@@ -23,7 +23,7 @@ import FavoritesScreen from "@/screens/FavoritesScreen";
 import SettingsScreen from "@/screens/SettingsScreen";
 import MoviesScreen from "@/screens/MoviesScreen";
 import SeriesScreen from "@/screens/SeriesScreen";
-import { useXtreamVod } from "@/hooks/useXtreamVod";
+import { useVodAvailability } from "@/hooks/useVod";
 import { ThemedText } from "@/components/ThemedText";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTheme } from "@/hooks/useTheme";
@@ -270,12 +270,17 @@ export default function MainTabNavigator() {
   const { theme } = useTheme();
   const reducedMotion = useReducedMotion();
   const [selectedScreen, setCurrentScreen] = useState<ScreenName>("Channels");
-  const hasVod = useXtreamVod() !== null;
+  const vod = useVodAvailability();
 
-  const tabs: TabDef[] = hasVod
-    ? [TAB_CHANNELS, TAB_MOVIES, TAB_SERIES, TAB_FAVORITES, TAB_SETTINGS]
-    : [TAB_CHANNELS, TAB_FAVORITES, TAB_SETTINGS];
-  // Fall back to Channels if the active playlist stops being Xtream.
+  // Movies / Series appear only when the playlist actually has some.
+  const tabs: TabDef[] = [
+    TAB_CHANNELS,
+    ...(vod.movies ? [TAB_MOVIES] : []),
+    ...(vod.series ? [TAB_SERIES] : []),
+    TAB_FAVORITES,
+    TAB_SETTINGS,
+  ];
+  // Fall back to Channels if the selected tab disappears.
   const currentScreen = tabs.some((t) => t.name === selectedScreen)
     ? selectedScreen
     : "Channels";

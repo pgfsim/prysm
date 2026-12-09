@@ -3,19 +3,18 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { VodBrowser } from "@/components/VodBrowser";
-import { useXtreamVod } from "@/hooks/useXtreamVod";
+import { useVod } from "@/hooks/useVod";
 import { SeriesItem } from "@/lib/xtream-vod";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 import { usePlaylist } from "@/context/PlaylistContext";
 import { isArabicLabel } from "@/lib/content-filter";
-import { searchAllSeries } from "@/lib/xtream-search";
 
 type SeriesPoster = SeriesItem & { image?: string };
 
 export default function SeriesScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const vod = useXtreamVod();
+  const vod = useVod();
   const { settings } = usePlaylist();
   const hideArabic = settings.hideArabic;
 
@@ -27,7 +26,7 @@ export default function SeriesScreen() {
   );
   const searchAll = useCallback(
     async (q: string): Promise<SeriesPoster[]> =>
-      (await searchAllSeries(vod!, q, hideArabic)).map((s) => ({
+      (await vod!.searchSeries(q, hideArabic)).map((s) => ({
         ...s,
         image: s.cover,
       })),

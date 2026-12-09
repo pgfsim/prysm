@@ -3,19 +3,18 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { VodBrowser } from "@/components/VodBrowser";
-import { useXtreamVod } from "@/hooks/useXtreamVod";
-import { movieUrl, Movie } from "@/lib/xtream-vod";
+import { useVod } from "@/hooks/useVod";
+import { Movie } from "@/lib/xtream-vod";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 import { usePlaylist } from "@/context/PlaylistContext";
 import { isArabicLabel } from "@/lib/content-filter";
-import { searchAllMovies } from "@/lib/xtream-search";
 
 type MovieItem = Movie & { image?: string };
 
 export default function MoviesScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const vod = useXtreamVod();
+  const vod = useVod();
   const { settings } = usePlaylist();
   const hideArabic = settings.hideArabic;
 
@@ -27,7 +26,7 @@ export default function MoviesScreen() {
   );
   const searchAll = useCallback(
     async (q: string): Promise<MovieItem[]> =>
-      (await searchAllMovies(vod!, q, hideArabic)).map((m) => ({
+      (await vod!.searchMovies(q, hideArabic)).map((m) => ({
         ...m,
         image: m.poster,
       })),
@@ -39,7 +38,7 @@ export default function MoviesScreen() {
       navigation.navigate("VodPlayer", {
         items: [
           {
-            url: movieUrl(vod.account, m),
+            url: vod.movieUrl(m),
             title: m.name,
             poster: m.poster,
           },

@@ -62,3 +62,20 @@ describe("isArabicLabel", () => {
     expect(isArabicLabel(null)).toBe(false);
   });
 });
+
+describe("filterPlaylist with M3U VOD", () => {
+  const { filterPlaylist, isArabicLabel } = require("../content-filter");
+  it("drops hidden movies and episodes, and vod when nothing is left", () => {
+    const base = { id: "p", name: "P", channels: [], categories: [], lastUpdated: 0 };
+    const kept = filterPlaylist(
+      { ...base, vod: { movies: [{ name: "Heat", url: "u1", group: "EN" }, { name: "Film", url: "u2", group: "AR | Films" }], episodes: [] } },
+      isArabicLabel,
+    );
+    expect(kept.vod.movies.map((m: any) => m.name)).toEqual(["Heat"]);
+    const gone = filterPlaylist(
+      { ...base, vod: { movies: [{ name: "X", url: "u", group: "AR Movies" }], episodes: [] } },
+      isArabicLabel,
+    );
+    expect(gone.vod).toBeUndefined();
+  });
+});

@@ -31,8 +31,15 @@ export function filterPlaylist(
     (ch) => !hiddenGroups.has(ch.group) && !hide(ch.group) && !hide(ch.name),
   );
   const used = new Set(channels.map((ch) => ch.group));
+  const keep = (e: { name: string; group: string }) =>
+    !hide(e.group) && !hide(e.name);
+  const vod = playlist.vod && {
+    movies: playlist.vod.movies.filter(keep),
+    episodes: playlist.vod.episodes.filter(keep),
+  };
   return {
     ...playlist,
+    vod: vod && (vod.movies.length || vod.episodes.length) ? vod : undefined,
     channels,
     categories: playlist.categories.filter(
       (c) => !hiddenGroups.has(c) && used.has(c),

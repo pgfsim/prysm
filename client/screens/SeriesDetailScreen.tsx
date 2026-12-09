@@ -16,12 +16,11 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { CategoryChip } from "@/components/CategoryChip";
 import { useTheme } from "@/hooks/useTheme";
-import { useXtreamVod } from "@/hooks/useXtreamVod";
+import { useVod } from "@/hooks/useVod";
 import { BorderRadius, Spacing } from "@/constants/theme";
 import {
   Episode,
   SeriesDetail,
-  episodeUrl,
   shortEpisodeTitle,
 } from "@/lib/xtream-vod";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -36,7 +35,7 @@ export default function SeriesDetailScreen() {
   const navigation = useNavigation<Nav>();
   const { params } = useRoute<Route>();
   const { theme } = useTheme();
-  const vod = useXtreamVod();
+  const vod = useVod();
 
   const [detail, setDetail] = useState<SeriesDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +83,7 @@ export default function SeriesDetailScreen() {
       if (!vod) return;
       navigation.navigate("VodPlayer", {
         items: episodes.map((e: Episode) => ({
-          url: episodeUrl(vod.account, e),
+          url: vod.episodeUrl(e),
           title: name,
           subtitle: `S${e.season}·E${e.episode}  ${shortEpisodeTitle(e.title, name)}`,
           poster: e.image || cover,
